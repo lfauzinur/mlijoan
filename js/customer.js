@@ -28,7 +28,6 @@
     document.getElementById('profile-order-count').textContent=userOrders().length;
     document.getElementById('profile-fav-count').textContent=AppState.favorites.size;
   };
-  window.dismissInstallBanner=function(){const el=document.getElementById('install-banner');el.classList.remove('show');el.hidden=true;el.style.cssText='';localStorage.setItem('mlj_install_dismissed_until',String(Date.now()+7*86400000));sessionStorage.setItem('mlj_banner_dismissed','1');};
   window.requireAuthNav=function(page){navigateTo(page);};
   window.navigateTo=function(page){
     if(!document.getElementById('page-'+page))page='home';
@@ -112,9 +111,7 @@
     document.querySelectorAll('.menu-item').forEach(el=>{const label=el.querySelector('.menu-item-label')?.textContent.trim();if(menuActions[label]){el.removeAttribute('onclick');el.onclick=menuActions[label];}el.setAttribute('role','button');el.tabIndex=0;el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click();}});});
     document.querySelector('[aria-label="Notifikasi"]').onclick=showNotifications;document.querySelector('[aria-label="Notifikasi"] .badge')?.remove();
     const addressButtons=document.querySelectorAll('[onclick="detectLocationGoogle()"]');addressButtons.forEach(btn=>{const manual=document.createElement('button');manual.className='btn btn-ghost';manual.textContent='Isi alamat manual';manual.style.marginTop='8px';manual.onclick=editAddress;btn.after(manual);});
-    const banner=document.getElementById('install-banner');banner.hidden=true;
     document.querySelectorAll('.product-add-btn').forEach(btn=>btn.setAttribute('aria-label','Tambah produk ke keranjang'));
-    window.addEventListener('beforeinstallprompt',()=>{if(Date.now()>Number(localStorage.getItem('mlj_install_dismissed_until')||0)&&!sessionStorage.getItem('mlj_banner_dismissed')){banner.hidden=false;banner.classList.add('show');}});
     navigateTo(location.hash.slice(1)||'home');
   });
 })();

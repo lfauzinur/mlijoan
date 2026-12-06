@@ -1,13 +1,13 @@
-const CACHE_VERSION = 'mlijoan-v2.4.1';
+const CACHE_VERSION = 'mlijoan-v2.4.2';
 const CORE_ASSETS = [
-  './js/commerce.js?v=2.4.1', './js/storefront.js?v=2.4.1', './js/admin-content.js?v=2.4.1', './css/commerce.css?v=2.4.1',
+  './js/commerce.js?v=2.4.2', './js/storefront.js?v=2.4.2', './js/admin-content.js?v=2.4.2', './css/commerce.css?v=2.4.2',
   './', './index.html', './landing.html', './auth.html', './dashboard.html', './admin.html', './offline.html',
-  './manifest.json?v=2.4.1', './css/main.css?v=2.4.1', './css/landing.css?v=2.4.1', './css/admin.css?v=2.4.1',
-  './js/data.js?v=2.4.1', './js/app.js?v=2.4.1', './js/admin.js?v=2.4.1', './js/pwa.js?v=2.4.1',
-  './js/icons.js?v=2.4.1', './js/customer.js?v=2.4.1', './js/auth-session.js?v=2.4.1', './css/unified.css?v=2.4.1',
-  './js/admin-store.js?v=2.4.1',
-  './js/admin-domain.js?v=2.4.1', './js/admin-fixes.js?v=2.4.1',
-  './js/catalog.js?v=2.4.1', './js/product-editor.js?v=2.4.1', './js/pos-catalog.js?v=2.4.1', './js/transfer-review.js?v=2.4.1', './css/inventory.css?v=2.4.1',
+  './manifest.json?v=2.4.2', './css/main.css?v=2.4.2', './css/landing.css?v=2.4.2', './css/admin.css?v=2.4.2',
+  './js/data.js?v=2.4.2', './js/app.js?v=2.4.2', './js/admin.js?v=2.4.2', './js/pwa.js?v=2.4.2',
+  './js/icons.js?v=2.4.2', './js/customer.js?v=2.4.2', './js/auth-session.js?v=2.4.2', './css/unified.css?v=2.4.2',
+  './js/admin-store.js?v=2.4.2',
+  './js/admin-domain.js?v=2.4.2', './js/admin-fixes.js?v=2.4.2',
+  './js/catalog.js?v=2.4.2', './js/product-editor.js?v=2.4.2', './js/pos-catalog.js?v=2.4.2', './js/transfer-review.js?v=2.4.2', './css/inventory.css?v=2.4.2',
   './images/logo.png', './images/icon-192.png', './images/icon-512.png', './images/icon-maskable-512.png',
   './images/sembako.png', './images/fresh_produce.png', './images/promo_banner.png', './images/hero_banner.png', './images/banner_sembako.png'
 ];

@@ -12,17 +12,18 @@
   <meta property="og:description" content="Sembako & bahan segar pilihan langsung dari petani lokal">
   <meta property="og:image" content="/images/promo_banner.png">
   <title>Mlijoan — Sembako & Bahan Segar</title>
-  <link rel="manifest" href="manifest.json?v=2.4.1">
+  <link rel="manifest" href="manifest.json?v=2.4.2">
   <link rel="icon" href="images/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="images/icon-192.png">
-  <link rel="stylesheet" href="css/main.css?v=2.4.1">
-  <link rel="stylesheet" href="css/unified.css?v=2.4.1">
-  <script src="js/icons.js?v=2.4.1"></script>
-  <script src="js/catalog.js?v=2.4.1"></script>
-  <script src="js/commerce.js?v=2.4.1"></script>
-  <link rel="stylesheet" href="css/commerce.css?v=2.4.1">
-  <link rel="stylesheet" href="css/inventory.css?v=2.4.1">
-  <script src="js/admin-domain.js?v=2.4.1"></script>
+  <link rel="stylesheet" href="css/main.css?v=2.4.2">
+  <link rel="stylesheet" href="css/unified.css?v=2.4.2">
+  <script src="js/icons.js?v=2.4.2"></script>
+  <script src="js/catalog.js?v=2.4.2"></script>
+  <script src="js/commerce.js?v=2.4.2"></script>
+  <link rel="stylesheet" href="css/commerce.css?v=2.4.2">
+  <link rel="stylesheet" href="css/inventory.css?v=2.4.2">
+  <script src="js/admin-domain.js?v=2.4.2"></script>
+  <style id="pwa-visibility">#install-banner[hidden]{display:none!important}</style>
 </head>
 <body>
 
@@ -39,7 +40,7 @@
 <div id="toast" class="toast" role="alert" aria-live="polite"></div>
 
 <!-- ═══════════════════════════════════════ INSTALL BANNER ═══ -->
-<div id="install-banner">
+<div id="install-banner" hidden role="region" aria-label="Instal aplikasi Mlijoan">
   <img src="images/logo.png" alt="Mlijoan" style="width:40px;height:40px;border-radius:10px">
   <div class="install-info">
     <p>Install Mlijoan</p>
@@ -47,9 +48,10 @@
   </div>
   <button onclick="installApp()" class="btn btn-primary btn-sm" style="width:auto;white-space:nowrap">Install</button>
   <button
-    onclick="dismissInstallBanner()"
+    type="button" data-dismiss-install
+    onclick="this.closest('#install-banner').remove(); window.dismissInstallBanner?.()"
     style="border:none;background:none;cursor:pointer;color:var(--neutral-400);font-size:20px;padding:0 6px;flex-shrink:0;line-height:1"
-    aria-label="Tutup">×</button>
+    aria-label="Tutup pemberitahuan instalasi">×</button>
 </div>
 
 
@@ -721,9 +723,9 @@
 </div>
 
 
-<script src="js/data.js?v=2.4.1"></script>
-<script src="js/app.js?v=2.4.1"></script>
-<script src="js/pwa.js?v=2.4.1"></script>
+<script src="js/data.js?v=2.4.2"></script>
+<script src="js/app.js?v=2.4.2"></script>
+<script src="js/pwa.js?v=2.4.2"></script>
 <script>
   // ─── Initialize categories ───
   const catList = document.getElementById('category-list');
@@ -788,7 +790,7 @@
     `).join('');
   }
 </script>
-<script src="js/customer.js?v=2.4.1"></script>
-<script src="js/storefront.js?v=2.4.1"></script>
+<script src="js/customer.js?v=2.4.2"></script>
+<script src="js/storefront.js?v=2.4.2"></script>
 </body>
 </html>

@@ -130,23 +130,6 @@ function productCardHTML(product, size = 'normal') {
 }
 
 
-// ─── PWA Banner: dismiss persists for the session ───
-function dismissInstallBanner() {
-  const banner = document.getElementById('install-banner');
-  if (!banner) return;
-  // Animate out
-  banner.style.transition = 'transform 0.3s ease, opacity 0.3s ease';
-  banner.style.transform = 'translateY(100%)';
-  banner.style.opacity = '0';
-  setTimeout(() => {
-    banner.classList.remove('show');
-    banner.style.transform = '';
-    banner.style.opacity = '';
-  }, 320);
-  // Remember dismissed for this browser session (cleared on tab close)
-  try { sessionStorage.setItem('mlj_banner_dismissed', '1'); } catch(e) {}
-}
-
 function handleAddToCart(e, productId) {
   e.stopPropagation();
   // Open quantity + notes sheet instead of directly adding
@@ -875,42 +858,7 @@ function submitSupplierForm(e) {
   setTimeout(() => navigateTo('home'), 1500);
 }
 
-// ─── PWA Install ───
-let deferredPrompt;
-window.addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault();
-  deferredPrompt = e;
-  // Only show banner if user hasn't dismissed it this session
-  setTimeout(() => {
-    if (!sessionStorage.getItem('mlj_banner_dismissed')) {
-      document.getElementById('install-banner')?.classList.add('show');
-    }
-  }, 3000);
-});
-
-function installApp() {
-  if (deferredPrompt) {
-    deferredPrompt.prompt();
-    deferredPrompt.userChoice.then(choice => {
-      if (choice.outcome === 'accepted') showToast('Mlijoan berhasil diinstall! 🎉', 'success');
-      deferredPrompt = null;
-      document.getElementById('install-banner')?.classList.remove('show');
-    });
-    return;
-  }
-  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  showToast(
-    isIOS ? 'Buka menu Bagikan lalu pilih Tambahkan ke Layar Utama' : 'Gunakan menu browser lalu pilih Instal aplikasi',
-    'default',
-    4500
-  );
-}
-
-window.addEventListener('appinstalled', () => {
-  deferredPrompt = null;
-  document.getElementById('install-banner')?.classList.remove('show');
-  showToast('Mlijoan siap dipakai dari layar utama', 'success', 3500);
-});
+// Install banner and service-worker lifecycle are handled by pwa.js.
 
 // ─── Init ───
 document.addEventListener('DOMContentLoaded', () => {

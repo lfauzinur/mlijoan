@@ -1246,20 +1246,20 @@ ul, ol { list-style: none; }
   position: fixed;
   bottom: calc(var(--nav-height) + 16px);
   left: 50%;
-  transform: translateX(-50%) translateY(100px);
+  transform: translateX(-50%);
   width: calc(100% - 32px);
   max-width: 448px;
   background: var(--white);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-xl);
   padding: 16px 20px;
-  display: flex;
+  display: none;
   align-items: center;
   gap: 14px;
   z-index: 300;
-  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
-#install-banner.show { transform: translateX(-50%) translateY(0); }
+#install-banner.show:not([hidden]) { display: flex; }
+#install-banner[hidden] { display: none !important; }
 .install-info { flex: 1; }
 .install-info p { font-size: 13px; font-weight: 600; color: var(--neutral-800); }
 .install-info small { font-size: 11px; color: var(--neutral-500); }
