@@ -1,23 +1,27 @@
 {
-  "name": "Mlijoan - Fresh Grocery",
+  "id": "./",
+  "name": "Mlijoan — Warung Sayur & Sembako",
   "short_name": "Mlijoan",
-  "description": "Platform belanja sembako & bahan segar online. Langsung dari petani lokal ke pintu rumah Anda.",
-  "start_url": "/",
+  "description": "Warung digital untuk belanja sayur segar, sembako, dan kebutuhan pokok rumah tangga.",
+  "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#1E9E4E",
-  "theme_color": "#1E9E4E",
-  "lang": "id",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#F8F5EC",
+  "theme_color": "#175C36",
+  "lang": "id-ID",
+  "dir": "ltr",
+  "prefer_related_applications": false,
   "icons": [
-    { "src": "/images/logo.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "/images/logo.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    { "src": "images/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "images/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "images/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
-  "screenshots": [
-    { "src": "/images/promo_banner.png", "sizes": "1200x800", "type": "image/png", "form_factor": "wide" }
-  ],
-  "categories": ["shopping", "food"],
+  "categories": ["shopping", "food", "lifestyle"],
   "shortcuts": [
-    { "name": "Belanja", "short_name": "Belanja", "url": "/?page=home", "icons": [{"src":"/images/logo.png","sizes":"96x96"}] },
-    { "name": "Pesanan Saya", "short_name": "Pesanan", "url": "/?page=orders", "icons": [{"src":"/images/logo.png","sizes":"96x96"}] }
+    { "name": "Belanja Sekarang", "short_name": "Belanja", "url": "./index.html#home", "icons": [{"src":"images/icon-192.png","sizes":"192x192","type":"image/png"}] },
+    { "name": "Keranjang", "short_name": "Keranjang", "url": "./index.html#cart", "icons": [{"src":"images/icon-192.png","sizes":"192x192","type":"image/png"}] },
+    { "name": "Pesanan Saya", "short_name": "Pesanan", "url": "./index.html#orders", "icons": [{"src":"images/icon-192.png","sizes":"192x192","type":"image/png"}] }
   ]
 }

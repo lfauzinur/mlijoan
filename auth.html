@@ -7,6 +7,9 @@
   <meta name="description" content="Masuk atau daftar akun Mlijoan untuk belanja sembako dan pangan segar.">
   <meta name="robots" content="noindex">
   <link rel="icon" href="images/logo.png" type="image/png">
+  <link rel="manifest" href="manifest.json?v=2.4.1">
+  <meta name="theme-color" content="#175C36">
+  <link rel="apple-touch-icon" href="images/icon-192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap">
   <style>
@@ -357,6 +360,8 @@
       .auth-card  { box-shadow: var(--shadow-lg); border-radius: 24px; }
     }
   </style>
+  <link rel="stylesheet" href="css/unified.css?v=2.4.1">
+  <script src="js/icons.js?v=2.4.1"></script>
 </head>
 <body>
 
@@ -508,18 +513,11 @@
           </div>
 
           <p class="auth-tos">
-            Dengan mendaftar, kamu menyetujui <a href="#">Syarat & Ketentuan</a> dan <a href="#">Kebijakan Privasi</a> Mlijoan.
+            Akun lokal hanya tersedia pada browser ini. Data belum dikirim ke server warung.
           </p>
         </div>
 
       </div><!-- /auth-body -->
-
-      <!-- Trust Footer -->
-      <div class="auth-trust">
-        <div class="auth-trust-item">🔒 Data Aman & Terenkripsi</div>
-        <div class="auth-trust-item">⚡ Proses Cepat</div>
-        <div class="auth-trust-item">🎁 Hadiah Pendaftaran</div>
-      </div>
 
     </div><!-- /auth-card -->
   </div><!-- /auth-container -->
@@ -536,10 +534,12 @@
   if (initialTab === 'register') switchTab('register');
 
   /* ── If already logged in, redirect ── */
-  const stored = JSON.parse(localStorage.getItem('mlj_user') || 'null');
+  let stored = null;
+  try { stored = JSON.parse(localStorage.getItem('mlj_user') || 'null'); } catch {}
+  if (stored && (typeof stored.name !== 'string' || typeof stored.phone !== 'string')) stored=null;
   if (stored) {
     // Already logged in → go straight to app (or specific page)
-    const dest = ['cart','orders','favorite','account'].includes(redirectTarget)
+    const dest = ['cart','orders','favorite','account','checkout','join-mitra'].includes(redirectTarget)
       ? 'index.html#' + redirectTarget
       : 'index.html';
     window.location.replace(dest);
@@ -585,119 +585,9 @@
     return show;
   }
 
-  /* ── Login Handler ── */
-  function handleLogin(e) {
-    e.preventDefault();
-    clearAlert();
-    const phone = document.getElementById('login-phone').value.trim();
-    const pw    = document.getElementById('login-pw').value;
-    let hasErr = false;
-    if (!validatePhone(phone)) hasErr = setError('login-phone','err-login-phone',true) || hasErr;
-    else setError('login-phone','err-login-phone',false);
-    if (pw.length < 6) hasErr = setError('login-pw','err-login-pw',true) || hasErr;
-    else setError('login-pw','err-login-pw',false);
-    if (hasErr) return;
-
-    /* Simulate login */
-    const btn = document.getElementById('login-submit-btn');
-    btn.innerHTML = '<div class="spinner"></div> Memverifikasi...';
-    btn.classList.add('loading');
-
-    setTimeout(() => {
-      const user = { name: 'Pelanggan Mlijoan', phone, address: '', joined: new Date().toISOString() };
-      localStorage.setItem('mlj_user', JSON.stringify(user));
-      showAlert('Berhasil masuk! Mengalihkan...', 'success');
-      setTimeout(() => {
-        // Redirect back to the page they came from
-        const dest = ['cart','orders','favorite','account'].includes(redirectTarget)
-          ? 'index.html#' + redirectTarget
-          : 'index.html';
-        window.location.href = dest;
-      }, 900);
-    }, 1400);
-  }
-
-  /* ── Register Handler ── */
-  function handleRegister(e) {
-    e.preventDefault();
-    clearAlert();
-    const name    = document.getElementById('reg-name').value.trim();
-    const phone   = document.getElementById('reg-phone').value.trim();
-    const address = document.getElementById('reg-address').value.trim();
-    const pw      = document.getElementById('reg-pw').value;
-    let hasErr = false;
-
-    if (name.length < 3)        hasErr = setError('reg-name',   'err-reg-name',    true) || hasErr;
-    else setError('reg-name','err-reg-name',false);
-    if (!validatePhone(phone))  hasErr = setError('reg-phone',  'err-reg-phone',   true) || hasErr;
-    else setError('reg-phone','err-reg-phone',false);
-    if (address.length < 15)    hasErr = setError('reg-address','err-reg-address', true) || hasErr;
-    else setError('reg-address','err-reg-address',false);
-    if (pw.length < 6)          hasErr = setError('reg-pw',     'err-reg-pw',      true) || hasErr;
-    else setError('reg-pw','err-reg-pw',false);
-    if (hasErr) return;
-
-    /* Step indicator progress */
-    document.getElementById('step1').className = 'step-dot done';
-    document.getElementById('step2').className = 'step-dot active';
-
-    const btn = document.getElementById('reg-submit-btn');
-    btn.innerHTML = '<div class="spinner"></div> Mendaftarkan akun...';
-    btn.classList.add('loading');
-
-    setTimeout(() => {
-      document.getElementById('step2').className = 'step-dot done';
-      document.getElementById('step3').className = 'step-dot active';
-
-      const user = {
-        name, phone, address,
-        joined: new Date().toISOString(),
-        points: 500,
-        promoCode: 'NEWUSER50'
-      };
-      localStorage.setItem('mlj_user', JSON.stringify(user));
-
-      showAlert('Akun berhasil dibuat! Selamat datang di Mlijoan 🎉', 'success');
-      setTimeout(() => {
-        const dest = ['cart','orders','favorite','account'].includes(redirectTarget)
-          ? 'index.html#' + redirectTarget
-          : 'index.html';
-        window.location.href = dest;
-      }, 1200);
-    }, 1800);
-  }
-
-  /* ── Google Login (Simulated) ── */
-  function loginWithGoogle() {
-    showAlert('Menghubungkan ke Google...', 'success');
-    setTimeout(() => {
-      const user = {
-        name: 'Pengguna Google',
-        phone: '',
-        address: '',
-        joined: new Date().toISOString(),
-        loginMethod: 'google',
-        avatar: '🟢',
-        points: 500
-      };
-      localStorage.setItem('mlj_user', JSON.stringify(user));
-
-      /* If phone/address empty, show complete profile */
-      window.location.href = 'index.html';
-    }, 1200);
-  }
-
-  /* ── WA Login ── */
-  function loginWithWA() {
-    switchTab('login');
-    document.getElementById('login-phone').focus();
-    showAlert('Masukkan nomor WhatsApp & password Anda', 'success');
-  }
-
-  /* ── Forgot Password ── */
-  function showForgot() {
-    showAlert('Link reset password akan dikirim ke nomor WA Anda. Hubungi CS: 0812-3456-7890', 'success');
-  }
+  // Account submit handlers are supplied by auth-session.js.
 </script>
+<script src="js/pwa.js?v=2.4.1"></script>
+<script src="js/auth-session.js?v=2.4.1"></script>
 </body>
 </html>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#1E9E4E">
+  <meta name="theme-color" content="#175C36">
   <meta name="description" content="Mlijoan — Platform belanja sembako & bahan segar online. Langsung dari petani lokal, dikirim ke pintu rumah Anda.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -12,13 +12,21 @@
   <meta property="og:description" content="Sembako & bahan segar pilihan langsung dari petani lokal">
   <meta property="og:image" content="/images/promo_banner.png">
   <title>Mlijoan — Sembako & Bahan Segar</title>
-  <link rel="manifest" href="/manifest.json">
-  <link rel="apple-touch-icon" href="/images/logo.png">
-  <link rel="stylesheet" href="/css/main.css">
-  <!-- Google Maps Places API -->
-  <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyD-placeholder-replace-with-real-key&libraries=places&language=id&region=ID" async defer onload="initGoogleMaps()"></script>
+  <link rel="manifest" href="manifest.json?v=2.4.1">
+  <link rel="icon" href="images/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="images/icon-192.png">
+  <link rel="stylesheet" href="css/main.css?v=2.4.1">
+  <link rel="stylesheet" href="css/unified.css?v=2.4.1">
+  <script src="js/icons.js?v=2.4.1"></script>
+  <script src="js/catalog.js?v=2.4.1"></script>
+  <script src="js/commerce.js?v=2.4.1"></script>
+  <link rel="stylesheet" href="css/commerce.css?v=2.4.1">
+  <link rel="stylesheet" href="css/inventory.css?v=2.4.1">
+  <script src="js/admin-domain.js?v=2.4.1"></script>
 </head>
 <body>
+
+<div id="connection-status" class="connection-status" role="status" aria-live="polite"></div>
 
 <!-- ═══════════════════════════════════════ APP LOADER ═══ -->
 <div id="app-loader">
@@ -54,10 +62,10 @@
   <header class="app-header">
     <div class="header-logo">
       <img src="images/logo.png" alt="Mlijoan Logo">
-      <span>Mlijoan</span>
+      <div class="header-brand-copy"><span>Mlijoan</span><small>Warung sayur harian</small></div>
     </div>
     <div class="header-actions">
-      <button class="icon-btn" onclick="showToast('Notifikasi akan segera hadir! 🔔', 'default')" aria-label="Notifikasi">
+      <button class="icon-btn" onclick="showNotifications()" aria-label="Notifikasi">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
         <span class="badge" style="background:var(--secondary)">3</span>
       </button>
@@ -66,20 +74,32 @@
   </header>
 
   <!-- Main Scroll Area -->
-  <main style="padding:20px;display:flex;flex-direction:column;gap:24px;">
+  <main class="home-main">
 
-    <!-- Greeting -->
-    <div style="animation:fadeIn 0.4s ease">
-      <p class="text-sm text-muted">Belanja Kebutuhan Dapur</p>
-      <h1 id="user-greeting" class="text-xl font-bold" style="color:var(--neutral-800)">Selamat Pagi! 👋</h1>
-    </div>
+    <!-- Warung hero -->
+    <section class="warung-hero" aria-labelledby="user-greeting">
+      <div class="warung-hero-copy">
+        <div class="warung-eyebrow"><span></span> Buka setiap hari · 07.00–21.00</div>
+        <h1 id="user-greeting">Selamat datang di warung segar Mlijoan</h1>
+        <p>Sayur petani lokal, sembako, dan kebutuhan rumah tangga—dipilih segar lalu diantar ke pintu rumah.</p>
+        <div class="warung-benefits" aria-label="Keunggulan Mlijoan">
+          <span>🥬 Dipilih harian</span>
+          <span>🛵 Antar 12 km</span>
+          <span>🛡️ Garansi segar</span>
+        </div>
+      </div>
+      <div class="warung-hero-visual" aria-hidden="true">
+        <img src="images/fresh_produce.png" alt="">
+        <div class="warung-price-tag"><small>Mulai dari</small><strong>Rp 5 ribu</strong></div>
+      </div>
+    </section>
 
     <!-- Search -->
     <div class="search-bar" style="animation:fadeIn 0.5s ease">
       <span class="search-icon">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
       </span>
-      <input type="search" id="search-input" placeholder="Cari produk segar..." aria-label="Cari produk">
+      <input type="search" id="search-input" placeholder="Cari sayur, beras, telur, sabun..." aria-label="Cari produk">
       <span class="search-action" onclick="navigateTo('home')">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
       </span>
@@ -105,7 +125,7 @@
     <!-- Popular Products -->
     <section aria-label="Produk Populer" style="animation:fadeIn 0.65s ease">
       <div class="section-header">
-        <h2 class="section-title">🔥 Produk Populer</h2>
+        <h2 class="section-title">Pilihan warga hari ini</h2>
         <span class="see-all" onclick="filterProducts('all'); document.querySelector('.category-pill').click()">Lihat semua</span>
       </div>
       <div class="products-grid" id="products-grid">
@@ -113,38 +133,8 @@
       </div>
     </section>
 
-    <!-- Join Mitra Banner -->
-    <section style="animation:fadeIn 0.7s ease">
-      <div onclick="navigateTo('join-mitra')" style="background:linear-gradient(135deg,var(--secondary),var(--secondary-light));border-radius:var(--radius-xl);padding:20px;display:flex;align-items:center;gap:16px;cursor:pointer;transition:var(--transition)" onmouseover="this.style.transform='scale(1.01)'" onmouseout="this.style.transform='scale(1)'">
-        <div style="font-size:40px">🤝</div>
-        <div style="flex:1">
-          <div style="font-size:15px;font-weight:800;color:white">Jadi Mitra Supplier</div>
-          <div style="font-size:12px;color:rgba(255,255,255,0.85);margin-top:3px">Petani, peternak, distributor — daftar sekarang!</div>
-        </div>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.8)" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
-      </div>
-    </section>
-
-    <!-- Features Strip -->
-    <section style="animation:fadeIn 0.75s ease">
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
-        <div style="background:white;border-radius:var(--radius-md);padding:12px;text-align:center;box-shadow:var(--shadow-sm)">
-          <div style="font-size:24px">🚚</div>
-          <div style="font-size:11px;font-weight:700;color:var(--neutral-700);margin-top:4px">Antar ke Rumah</div>
-          <div style="font-size:10px;color:var(--neutral-500)">Radius 12 km</div>
-        </div>
-        <div style="background:white;border-radius:var(--radius-md);padding:12px;text-align:center;box-shadow:var(--shadow-sm)">
-          <div style="font-size:24px">✅</div>
-          <div style="font-size:11px;font-weight:700;color:var(--neutral-700);margin-top:4px">Garansi Segar</div>
-          <div style="font-size:10px;color:var(--neutral-500)">Dipetik hari ini</div>
-        </div>
-        <div style="background:white;border-radius:var(--radius-md);padding:12px;text-align:center;box-shadow:var(--shadow-sm)">
-          <div style="font-size:24px">🌿</div>
-          <div style="font-size:11px;font-weight:700;color:var(--neutral-700);margin-top:4px">Petani Lokal</div>
-          <div style="font-size:10px;color:var(--neutral-500)">Bandung & sekitar</div>
-        </div>
-      </div>
-    </section>
+    <section><button class="supplier-invite" onclick="navigateTo('join-mitra')"><span data-icon="partners"></span><span><strong>Berjualan bersama Mlijoan</strong><small>Daftarkan hasil kebun dan produk kebutuhan harian Anda.</small></span></button></section>
+    <section class="service-strip" aria-label="Layanan warung"><div><span data-icon="truck"></span><strong>Antar ke rumah</strong><small>Radius hingga 12 km</small></div><div><span data-icon="check"></span><strong>Pilihan segar</strong><small>Untuk dapur setiap hari</small></div><div><span data-icon="leaf"></span><strong>Produk lokal</strong><small>Dari mitra sekitar</small></div></section>
 
   </main>
 </div>
@@ -276,6 +266,8 @@
   </header>
   <div style="padding:20px;display:flex;flex-direction:column;gap:16px">
 
+    <div class="info-box"><span class="info-box-text">Mode lokal: pesanan disimpan pada perangkat ini. Pembayaran dan pengiriman belum terhubung ke warung. Jangan transfer ke nomor contoh.</span></div>
+
     <!-- Items -->
     <div style="background:white;border-radius:var(--radius-lg);padding:16px;box-shadow:var(--shadow-sm)">
       <div style="font-size:14px;font-weight:700;margin-bottom:12px;color:var(--neutral-700)">🛍️ Item Pesanan</div>
@@ -287,17 +279,17 @@
       <div style="font-size:14px;font-weight:700;margin-bottom:10px;color:var(--neutral-700)">📍 Alamat Pengiriman</div>
       <div style="font-size:13px;font-weight:700;color:var(--neutral-800);margin-bottom:8px;line-height:1.5" id="checkout-address-display">Belum diatur</div>
       <!-- GPS auto-detect -->
-      <button id="address-detect-btn" onclick="detectLocationGoogle()"
+      <button id="checkout-address-detect-btn" onclick="detectLocationGoogle()"
         style="width:100%;padding:10px;background:var(--primary);color:white;border:none;border-radius:var(--radius-md);font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;font-family:inherit;margin-bottom:8px">
         📍 Deteksi Lokasi GPS
       </button>
       <!-- Places autocomplete input -->
-      <input type="text" id="address-manual-input"
+      <input type="text" id="checkout-address-manual-input"
         placeholder="Atau ketik alamat lengkap..."
         style="display:none;width:100%;padding:10px 12px;border:1.5px solid var(--neutral-200);border-radius:var(--radius-md);font-size:13px;font-family:inherit;outline:none;color:var(--neutral-800);margin-bottom:8px;"
         onfocus="this.style.borderColor='var(--primary)'"
         onblur="this.style.borderColor='var(--neutral-200)'">
-      <div id="map-display" style="margin-top:4px"></div>
+      <div id="checkout-map-display" style="margin-top:4px"></div>
       <div class="info-box" style="margin-top:10px">
         <span class="info-box-icon">ℹ️</span>
         <span class="info-box-text">Ongkir: Rp 5.000 (0–2km) + Rp 2.000/km tambahan. Batas 12 km.</span>
@@ -328,7 +320,7 @@
           <div style="font-size:24px">🏦</div>
           <div>
             <div style="font-size:14px;font-weight:700">Transfer BCA</div>
-            <div style="font-size:12px;color:var(--neutral-500)">A/N Mlijoan · 1234-567-890</div>
+            <div style="font-size:12px;color:var(--neutral-500)">Rekening contoh · jangan lakukan transfer</div>
           </div>
         </div>
         <div class="payment-card" id="pay-bni" onclick="selectPayment('bni')">
@@ -336,7 +328,7 @@
           <div style="font-size:24px">🏛️</div>
           <div>
             <div style="font-size:14px;font-weight:700">Transfer BNI</div>
-            <div style="font-size:12px;color:var(--neutral-500)">A/N Mlijoan · 987-654-321</div>
+            <div style="font-size:12px;color:var(--neutral-500)">Rekening contoh · jangan lakukan transfer</div>
           </div>
         </div>
         <div class="payment-card" id="pay-gopay" onclick="selectPayment('gopay')">
@@ -359,7 +351,7 @@
     </div>
 
     <!-- Upload Bukti -->
-    <div style="background:white;border-radius:var(--radius-lg);padding:16px;box-shadow:var(--shadow-sm)" id="upload-section" style="display:none">
+    <div style="background:white;border-radius:var(--radius-lg);padding:16px;box-shadow:var(--shadow-sm)" id="upload-section" hidden>
       <div style="font-size:14px;font-weight:700;margin-bottom:12px;color:var(--neutral-700)">📸 Upload Bukti Transfer</div>
       <div class="upload-area" onclick="document.getElementById('proof-upload').click()">
         <div style="font-size:32px">📤</div>
@@ -415,17 +407,12 @@
 <div id="page-account" class="page" style="padding-bottom:80px">
   <div class="profile-hero">
     <div class="profile-avatar">👤</div>
-    <div class="profile-name">Budi Santoso</div>
-    <div class="profile-email">budi@email.com</div>
+    <div class="profile-name">Akun Mlijoan</div>
+    <div class="profile-email"></div>
     <div style="display:flex;gap:16px;margin-top:8px">
       <div style="text-align:center">
-        <div style="font-size:18px;font-weight:800;color:white" id="profile-order-count">4</div>
+        <div style="font-size:18px;font-weight:800;color:white" id="profile-order-count">0</div>
         <div style="font-size:11px;color:rgba(255,255,255,0.75)">Pesanan</div>
-      </div>
-      <div style="width:1px;background:rgba(255,255,255,0.2)"></div>
-      <div style="text-align:center">
-        <div style="font-size:18px;font-weight:800;color:white">⭐ 4.8</div>
-        <div style="font-size:11px;color:rgba(255,255,255,0.75)">Rating</div>
       </div>
       <div style="width:1px;background:rgba(255,255,255,0.2)"></div>
       <div style="text-align:center">
@@ -437,7 +424,7 @@
 
   <div class="menu-list" style="margin-top:8px">
     <div style="padding:12px 20px;font-size:11px;font-weight:700;color:var(--neutral-400);text-transform:uppercase;letter-spacing:0.8px;background:var(--bg)">Akun Saya</div>
-    <div class="menu-item" onclick="showToast('Fitur edit profil segera hadir!', 'default')">
+    <div class="menu-item" onclick="editProfile()">
       <div class="menu-item-icon" style="background:var(--primary-50)">👤</div>
       <span class="menu-item-label">Edit Profil</span>
       <svg class="menu-item-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
@@ -452,7 +439,7 @@
       <span class="menu-item-label">Produk Favorit</span>
       <svg class="menu-item-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
     </div>
-    <div class="menu-item" onclick="showToast('Fitur alamat tersimpan segera hadir!', 'default')">
+    <div class="menu-item" onclick="editAddress()">
       <div class="menu-item-icon" style="background:#FFFBEB">📍</div>
       <span class="menu-item-label">Alamat Tersimpan</span>
       <svg class="menu-item-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
@@ -465,7 +452,7 @@
       <svg class="menu-item-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
     </div>
 
-    <div class="menu-item" onclick="showToast('Notifikasi push akan diaktifkan setelah install PWA', 'default')">
+    <div class="menu-item" onclick="showNotifications()">
       <div class="menu-item-icon" style="background:#EBF8FF">🔔</div>
       <span class="menu-item-label">Notifikasi Push</span>
       <svg class="menu-item-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
@@ -475,12 +462,12 @@
       <span class="menu-item-label">Install Mlijoan PWA</span>
       <svg class="menu-item-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
     </div>
-    <div class="menu-item" onclick="showToast('Fitur bantuan segera hadir!', 'default')">
+    <div class="menu-item" onclick="showHelp()">
       <div class="menu-item-icon" style="background:#F7FAFC">❓</div>
       <span class="menu-item-label">Bantuan & FAQ</span>
       <svg class="menu-item-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
     </div>
-    <div class="menu-item" style="color:var(--error)" onclick="showToast('Fitur keluar akun segera hadir', 'default')">
+    <div class="menu-item" style="color:var(--error)" onclick="logout()">
       <div class="menu-item-icon" style="background:#FFF5F5">🚪</div>
       <span class="menu-item-label" style="color:var(--error)">Keluar</span>
     </div>
@@ -734,8 +721,9 @@
 </div>
 
 
-<script src="/js/data.js"></script>
-<script src="/js/app.js"></script>
+<script src="js/data.js?v=2.4.1"></script>
+<script src="js/app.js?v=2.4.1"></script>
+<script src="js/pwa.js?v=2.4.1"></script>
 <script>
   // ─── Initialize categories ───
   const catList = document.getElementById('category-list');
@@ -759,7 +747,7 @@
           <div class="banner-tag">${p.tag}</div>
           <div class="banner-title">${p.title.replace('\n','<br>')}</div>
           <div class="banner-subtitle">${p.subtitle}</div>
-          <button class="banner-cta" onclick="navigateTo('home')">${p.cta} →</button>
+          <button class="banner-cta" onclick="document.getElementById('products-grid')?.scrollIntoView({behavior:'smooth'})">${p.cta}</button>
         </div>
       </div>
     `).join('');
@@ -768,75 +756,12 @@
     dotsEl.innerHTML = PROMOS.map((_, i) => `<div class="banner-dot ${i===0?'active':''}" data-dot="${i}"></div>`).join('');
   }
 
-  // ─── Checkout helpers ───
-  function selectTime(time) {
-    ['today','tomorrow'].forEach(t => {
-      const el = document.getElementById('time-' + t);
-      if (!el) return;
-      if (t === time) {
-        el.style.background = 'var(--primary-50)';
-        el.style.border = '2px solid var(--primary)';
-        el.querySelector('div').style.color = 'var(--primary)';
-      } else {
-        el.style.background = 'var(--neutral-50)';
-        el.style.border = '2px solid var(--neutral-200)';
-        el.querySelector('div').style.color = 'var(--neutral-700)';
-      }
-    });
-  }
-
-  function selectPayment(method) {
-    AppState.selectedPayment = method;
-    ['bca','bni','gopay','ovo'].forEach(m => {
-      const el = document.getElementById('pay-' + m);
-      if (el) el.classList.toggle('selected', m === method);
-    });
-    document.getElementById('upload-section').style.display = 'block';
-    const subtotal = cartTotal();
-    const total = subtotal + AppState.deliveryFee;
-    const el = document.getElementById('checkout-total');
-    if (el) el.textContent = formatRupiah(total);
-  }
-
-  function handleProofUpload(input) {
-    const file = input.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = e => {
-      const preview = document.getElementById('proof-preview');
-      const img = document.getElementById('proof-img');
-      img.src = e.target.result;
-      preview.style.display = 'block';
-      AppState.proofUpload = e.target.result;
-      showToast('Bukti transfer berhasil diupload ✅', 'success');
-    };
-    reader.readAsDataURL(file);
-  }
-
-  function setManualAddress() {
-    const addr = document.getElementById('manual-address').value.trim();
-    if (!addr) return;
-    AppState.deliveryAddress = { label: addr, lat: STORE_COORDS.lat + 0.03, lng: STORE_COORDS.lng + 0.02 };
-    AppState.deliveryDistance = 3.5;
-    AppState.deliveryFee = calcShipping(3.5);
-    updateCartSummary();
-    closeModal('address-modal');
-    showToast('Alamat disimpan! Ongkir: ' + formatRupiah(AppState.deliveryFee), 'success');
-  }
+  // Checkout handlers are centralized in customer.js.
 
   // ─── Update account page counts ───
   function updateProfileCounts() {
     const favCount = document.getElementById('profile-fav-count');
     if (favCount) favCount.textContent = AppState.favorites.size;
-  }
-
-  // ─── Service Worker Registration ───
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/sw.js')
-        .then(reg => console.log('SW registered:', reg.scope))
-        .catch(err => console.warn('SW failed:', err));
-    });
   }
 
   // ─── Admin Stock Bars ───
@@ -863,5 +788,7 @@
     `).join('');
   }
 </script>
+<script src="js/customer.js?v=2.4.1"></script>
+<script src="js/storefront.js?v=2.4.1"></script>
 </body>
 </html>

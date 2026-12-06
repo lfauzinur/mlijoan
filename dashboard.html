@@ -1,11 +1,15 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+  <script>const legacyRoute=location.hash.slice(1)||"home";location.replace("index.html#"+({profile:"account"}[legacyRoute]||legacyRoute));</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
   <title>Dashboard — Mlijoan</title>
   <meta name="robots" content="noindex">
   <link rel="icon" href="images/logo.png" type="image/png">
+  <link rel="manifest" href="manifest.json?v=2.4.1">
+  <meta name="theme-color" content="#175C36">
+  <link rel="apple-touch-icon" href="images/icon-192.png">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -758,6 +762,8 @@
       .quick-actions { grid-template-columns: repeat(4, 1fr); }
     }
   </style>
+  <link rel="stylesheet" href="css/unified.css?v=2.4.1">
+  <script src="js/icons.js?v=2.4.1"></script>
 </head>
 <body>
 
@@ -1546,5 +1552,6 @@ renderReco();
 renderActiveOrders();
 handleHash();
 </script>
+<script src="js/pwa.js?v=2.4.1"></script>
 </body>
 </html>

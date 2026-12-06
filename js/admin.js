@@ -73,6 +73,7 @@ const AdminState = {
 };
 
 // ─── Utility ───
+function adminEscape(value) { return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function fmt(n) { return 'Rp ' + Number(n).toLocaleString('id-ID'); }
 function fmtNum(n) { return Number(n).toLocaleString('id-ID'); }
 function pct(used, max) { return max > 0 ? Math.round(used/max*100) : 0; }
@@ -146,6 +147,7 @@ function navigateTo(section) {
     promos:     { title: 'Kode Promo', sub: 'Buat dan kelola promo diskon' },
     reports:    { title: 'Laporan & Analitik', sub: 'Performa penjualan dan analisis data' },
     settings:   { title: 'Pengaturan', sub: 'Konfigurasi toko dan sistem' },
+    banners:    { title: 'Banner Beranda', sub: 'Kelola slide promosi di halaman pelanggan' },
   };
   const t = titles[section] || { title: section, sub: '' };
   document.getElementById('header-title').textContent = t.title;
@@ -164,6 +166,7 @@ function navigateTo(section) {
     promos:     renderPromos,
     reports:    renderReports,
     settings:   renderSettings,
+    banners:    window.renderBanners,
   };
   renders[section]?.();
 
@@ -365,7 +368,7 @@ function renderLowStockAlerts() {
     <div style="padding:12px 20px;border-bottom:1px solid var(--neutral-100);display:flex;align-items:center;gap:12px">
       <img src="${p.img}" style="width:36px;height:36px;border-radius:6px;object-fit:cover;flex-shrink:0">
       <div style="flex:1;min-width:0">
-        <div style="font-size:13px;font-weight:600;color:var(--neutral-800);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.name}</div>
+        <div style="font-size:13px;font-weight:600;color:var(--neutral-800);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${adminEscape(p.name)}</div>
         <div style="margin-top:4px">
           <div class="progress-bar"><div class="progress-fill" style="width:${pct(p.stock,p.maxStock)}%;background:${stockColor(p.stock,p.maxStock)}"></div></div>
         </div>
@@ -406,11 +409,11 @@ function renderOrders(filter = AdminState.orderFilter) {
     <tr>
       <td class="td-id">#${o.id}</td>
       <td>
-        <div style="font-size:13px;font-weight:600;color:var(--neutral-800)">${o.customer}</div>
-        <div style="font-size:11px;color:var(--neutral-500)">${o.phone}</div>
+        <div style="font-size:13px;font-weight:600;color:var(--neutral-800)">${adminEscape(o.customer)}</div>
+        <div style="font-size:11px;color:var(--neutral-500)">${adminEscape(o.phone)}</div>
       </td>
       <td>
-        <div style="font-size:12px;color:var(--neutral-700)">${o.items.map(i=>i.name).join(', ').substring(0,30)}${o.items[0]?.name?.length > 30 ? '…' : ''}</div>
+        <div style="font-size:12px;color:var(--neutral-700)">${adminEscape(o.items.map(i=>i.name).join(', ').substring(0,30))}${o.items[0]?.name?.length > 30 ? '…' : ''}</div>
         <div style="font-size:11px;color:var(--neutral-500)">${o.items.length} item</div>
       </td>
       <td class="num-green">${fmt(o.total)}</td>
@@ -487,7 +490,7 @@ function openOrderDetail(orderId) {
     <div style="font-size:13px;font-weight:700;color:var(--neutral-700);margin-bottom:10px">Item Pesanan</div>
     ${o.items.map(item => `
       <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--neutral-100)">
-        <span style="font-size:13px;color:var(--neutral-700)">${item.name} × ${item.qty}</span>
+        <span style="font-size:13px;color:var(--neutral-700)">${adminEscape(item.name)} × ${item.qty}</span>
         <span class="num-green">${fmt(item.price * item.qty)}</span>
       </div>
     `).join('')}
@@ -531,7 +534,7 @@ function renderTransfer() {
             ${statusBadge(o.status)}
             ${o.proof ? '<span class="badge badge-info">📸 Bukti Ada</span>' : '<span class="badge badge-cancelled">❌ No Bukti</span>'}
           </div>
-          <div style="font-size:13px;color:var(--neutral-600);margin-top:4px">${o.customer} · ${o.phone} · ${o.payment}</div>
+          <div style="font-size:13px;color:var(--neutral-600);margin-top:4px">${adminEscape(o.customer)} · ${adminEscape(o.phone)} · ${o.payment}</div>
         </div>
         <div style="text-align:right">
           <div class="num-green" style="font-size:16px">${fmt(o.total)}</div>
@@ -541,7 +544,7 @@ function renderTransfer() {
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:0">
         <div style="padding:16px 20px;border-right:1px solid var(--neutral-100)">
           <div style="font-size:12px;font-weight:700;color:var(--neutral-500);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px">Detail Pesanan</div>
-          ${o.items.map(i => `<div style="font-size:13px;color:var(--neutral-700);margin-bottom:4px">• ${i.name} × ${i.qty} = ${fmt(i.price*i.qty)}</div>`).join('')}
+          ${o.items.map(i => `<div style="font-size:13px;color:var(--neutral-700);margin-bottom:4px">• ${adminEscape(i.name)} × ${i.qty} = ${fmt(i.price*i.qty)}</div>`).join('')}
           <div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--neutral-200);font-size:13px;font-weight:700;color:var(--neutral-800)">Total: ${fmt(o.total)}</div>
         </div>
         <div style="padding:16px 20px">
@@ -602,14 +605,14 @@ function renderProducts(filter = AdminState.productFilter) {
     <tr>
       <td>
         <div class="td-product">
-          <img src="${p.img}" alt="${p.name}">
+          <img src="${p.img}" alt="${adminEscape(p.name)}">
           <div class="td-product-info">
-            <p>${p.name}</p>
-            <small>${p.category} · ${p.weight}</small>
+            <p>${adminEscape(p.name)}</p>
+            <small>${p.category} · ${adminEscape(p.weight)}</small>
           </div>
         </div>
       </td>
-      <td class="num-green">${fmt(p.price)}<span style="font-size:11px;color:var(--neutral-400)">${p.unit}</span></td>
+      <td class="num-green">${fmt(p.price)}<span style="font-size:11px;color:var(--neutral-400)">${adminEscape(p.unit)}</span></td>
       <td>
         <div class="stock-level">
           <div class="stock-level-label">
@@ -685,7 +688,7 @@ function saveProduct(e) {
     }
   } else {
     const newP = {
-      id: PRODUCTS.length + 1,
+      id: Math.max(0, ...PRODUCTS.map(p=>p.id)) + 1,
       name, price, stock, maxStock,
       category: document.getElementById('pf-category').value,
       unit: document.getElementById('pf-unit').value,
@@ -720,7 +723,7 @@ function adjustStock() {
   if (type === 'add') p.stock = Math.min(p.maxStock, p.stock + adj);
   if (type === 'subtract') p.stock = Math.max(0, p.stock - adj);
   if (type === 'set') p.stock = Math.min(p.maxStock, Math.max(0, adj));
-  showToast(`Stok ${p.name}: ${prev} → ${p.stock}`, 'success');
+  showToast(`Stok ${adminEscape(p.name)}: ${prev} → ${p.stock}`, 'success');
   closeModal('stock-modal');
   renderProducts();
   renderDashboard();
@@ -750,12 +753,12 @@ function renderSuppliers(filter = AdminState.supplierFilter) {
   tbody.innerHTML = data.map(s => `
     <tr>
       <td>
-        <div style="font-size:13px;font-weight:700;color:var(--neutral-800)">${s.name}</div>
-        <div style="font-size:11px;color:var(--neutral-500)">${s.biz}</div>
+        <div style="font-size:13px;font-weight:700;color:var(--neutral-800)">${adminEscape(s.name)}</div>
+        <div style="font-size:11px;color:var(--neutral-500)">${adminEscape(s.biz)}</div>
       </td>
       <td><span class="badge badge-info">${s.category}</span></td>
-      <td style="font-size:12px;color:var(--neutral-700)">${s.phone}</td>
-      <td style="font-size:12px;color:var(--neutral-700);max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.address}</td>
+      <td style="font-size:12px;color:var(--neutral-700)">${adminEscape(s.phone)}</td>
+      <td style="font-size:12px;color:var(--neutral-700);max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${adminEscape(s.address)}</td>
       <td>${statusBadge(s.status)}</td>
       <td>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
@@ -764,7 +767,7 @@ function renderSuppliers(filter = AdminState.supplierFilter) {
             <button class="btn btn-primary btn-xs" onclick="approveSupplier('${s.id}')">✓ Setuju</button>
             <button class="btn btn-danger btn-xs" onclick="openRejectModal('${s.id}')">✕ Tolak</button>
           ` : ''}
-          ${s.status === 'approved' ? `<a href="https://wa.me/${s.phone}" target="_blank" class="btn btn-ghost btn-xs" style="background:#DCF8C6;color:#128C7E">💬 WA</a>` : ''}
+          ${s.status === 'approved' ? `<a href="https://wa.me/${adminEscape(s.phone)}" target="_blank" class="btn btn-ghost btn-xs" style="background:#DCF8C6;color:#128C7E">💬 WA</a>` : ''}
         </div>
       </td>
     </tr>
@@ -797,8 +800,8 @@ function openSupplierDetail(id) {
     <div style="background:var(--primary-50);border-radius:var(--radius-lg);padding:16px;display:flex;align-items:center;gap:14px;margin-bottom:20px">
       <div style="width:52px;height:52px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;font-size:22px;color:white;flex-shrink:0">🤝</div>
       <div>
-        <div style="font-size:16px;font-weight:700;color:var(--neutral-800)">${s.name}</div>
-        <div style="font-size:13px;color:var(--neutral-600)">${s.biz}</div>
+        <div style="font-size:16px;font-weight:700;color:var(--neutral-800)">${adminEscape(s.name)}</div>
+        <div style="font-size:13px;color:var(--neutral-600)">${adminEscape(s.biz)}</div>
         <div style="margin-top:4px">${statusBadge(s.status)}</div>
       </div>
     </div>
@@ -810,8 +813,8 @@ function openSupplierDetail(id) {
       ['Kapasitas', s.capacity],
       ['Tgl Daftar', s.date],
     ].map(([l,v]) => `<div class="info-row"><span class="info-row-label">${l}</span><span class="info-row-value">${v}</span></div>`).join('')}
-    ${s.notes ? `<div style="margin-top:14px;background:var(--neutral-50);border-radius:var(--radius-md);padding:12px;font-size:13px;color:var(--neutral-600)">📝 <strong>Catatan:</strong> ${s.notes}</div>` : ''}
-    ${s.reason ? `<div style="margin-top:14px;background:#FFF5F5;border-radius:var(--radius-md);padding:12px;font-size:13px;color:var(--error)">❌ <strong>Alasan Penolakan:</strong> ${s.reason}</div>` : ''}
+    ${s.notes ? `<div style="margin-top:14px;background:var(--neutral-50);border-radius:var(--radius-md);padding:12px;font-size:13px;color:var(--neutral-600)">📝 <strong>Catatan:</strong> ${adminEscape(s.notes)}</div>` : ''}
+    ${s.reason ? `<div style="margin-top:14px;background:#FFF5F5;border-radius:var(--radius-md);padding:12px;font-size:13px;color:var(--error)">❌ <strong>Alasan Penolakan:</strong> ${adminEscape(s.reason)}</div>` : ''}
     ${s.hasFiles ? `<div style="margin-top:14px;background:var(--neutral-50);border-radius:var(--radius-md);padding:12px;font-size:13px;color:var(--neutral-600)">📎 File dokumen sudah diupload</div>` : ''}
   `;
   const footer = document.getElementById('supplier-detail-footer');
@@ -821,7 +824,7 @@ function openSupplierDetail(id) {
     <button class="btn btn-primary" onclick="approveSupplier('${s.id}');closeModal('supplier-detail-modal')">✓ Setujui Mitra</button>
   ` : `
     <button class="btn btn-ghost" onclick="closeModal('supplier-detail-modal')">Tutup</button>
-    ${s.status === 'approved' ? `<a href="https://wa.me/${s.phone}" target="_blank" class="btn btn-primary" style="background:#25D366">💬 Hubungi WA</a>` : ''}
+    ${s.status === 'approved' ? `<a href="https://wa.me/${adminEscape(s.phone)}" target="_blank" class="btn btn-primary" style="background:#25D366">💬 Hubungi WA</a>` : ''}
   `;
   openModal('supplier-detail-modal');
 }
@@ -832,7 +835,7 @@ function renderPromos() {
   if (!tbody) return;
   tbody.innerHTML = PROMO_CODES.map(pc => `
     <tr>
-      <td><span style="font-family:monospace;font-weight:700;font-size:14px;color:var(--primary);background:var(--primary-50);padding:3px 10px;border-radius:6px">${pc.code}</span></td>
+      <td><span style="font-family:monospace;font-weight:700;font-size:14px;color:var(--primary);background:var(--primary-50);padding:3px 10px;border-radius:6px">${adminEscape(pc.code)}</span></td>
       <td style="font-size:13px">${pc.type==='percent'?`Diskon ${pc.value}%`:pc.type==='shipping'?`Ongkir Gratis s.d Rp ${pc.value}K`:`Flat Rp ${pc.value}K`}</td>
       <td class="num">${fmt(pc.minOrder)}</td>
       <td>
@@ -1028,7 +1031,7 @@ function renderPos() {
   _posRenderCategoryTabs();
   posRenderProducts();
   posRenderCart();
-  posSetPayment('cash');
+  posSetPayment(PosState.payment);
   posCalcTotal();
 }
 
@@ -1112,8 +1115,8 @@ function posRenderProducts(searchQ = '') {
           <div style="position:absolute;top:8px;left:8px;background:${badgeBg};color:white;font-size:10px;font-weight:700;padding:3px 8px;border-radius:6px">${badgeTxt}</div>
         </div>
         <div style="padding:10px">
-          <div style="font-size:12px;font-weight:700;color:#111827;line-height:1.3;margin-bottom:2px;min-height:32px">${p.name}</div>
-          <div style="font-size:11px;color:#9ca3af;margin-bottom:6px">${p.weight}</div>
+          <div style="font-size:12px;font-weight:700;color:#111827;line-height:1.3;margin-bottom:2px;min-height:32px">${adminEscape(p.name)}</div>
+          <div style="font-size:11px;color:#9ca3af;margin-bottom:6px">${adminEscape(p.weight)}</div>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:4px">
             <div style="font-size:14px;font-weight:800;color:#111827">${fmt(p.price)}</div>
             <div style="font-size:10px;font-weight:600;color:${outOfStock ? '#9ca3af' : 'var(--primary)'};background:${outOfStock ? '#f9fafb' : '#f0fdf4'};padding:3px 8px;border-radius:6px;white-space:nowrap;display:flex;align-items:center;gap:3px">
@@ -1189,7 +1192,7 @@ function posRenderCart() {
         <img src="${p.img}" style="width:46px;height:46px;border-radius:8px;object-fit:cover;flex-shrink:0">
         <div style="flex:1;min-width:0">
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px">
-            <div style="font-size:12px;font-weight:700;color:#111827;line-height:1.3">${p.name}</div>
+            <div style="font-size:12px;font-weight:700;color:#111827;line-height:1.3">${adminEscape(p.name)}</div>
             <button onclick="posRemoveItem(${p.id})"
               style="flex-shrink:0;background:none;border:none;cursor:pointer;color:#d1d5db;padding:0;line-height:1"
               onmouseover="this.style.color='#ef4444'" onmouseout="this.style.color='#d1d5db'">
@@ -1197,7 +1200,7 @@ function posRenderCart() {
             </button>
           </div>
           ${note ? `<div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap">
-            <span style="font-size:10px;background:#e0f2fe;color:#0369a1;padding:2px 8px;border-radius:20px;font-weight:600">${note}</span>
+            <span style="font-size:10px;background:#e0f2fe;color:#0369a1;padding:2px 8px;border-radius:20px;font-weight:600">${adminEscape(note)}</span>
           </div>` : ''}
         </div>
       </div>
@@ -1297,13 +1300,13 @@ function posCalcTotal() {
 
   PosState.discount = discAmt;
   PosState.tax = tax;
-  posCalcChange();
+  PosState.total = total;
+  posCalcChange(total);
   return total;
 }
 
-function posCalcChange() {
+function posCalcChange(total = PosState.total || 0) {
   if (PosState.payment !== 'cash') return;
-  const total = posCalcTotal();
   const cash  = Number(document.getElementById('pos-cash-input')?.value) || 0;
   const el = document.getElementById('pos-change');
   if (!el) return;
@@ -1368,7 +1371,7 @@ function _showPosReceipt() {
   const orderType  = document.getElementById('pos-order-type')?.value || 'Dine in';
   const now        = new Date();
   const timeStr    = now.toLocaleString('id-ID', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
-  const txId       = 'POS-' + now.getFullYear() + String(now.getMonth()+1).padStart(2,'0') + String(now.getDate()).padStart(2,'0') + '-' + String(Math.floor(Math.random()*9000)+1000);
+  const txId       = PosState.lastOrder?.id || 'POS-' + now.getTime();
   const payLabel   = { cash:'Tunai', qris:'QRIS', edc:'EDC/Debit' }[PosState.payment];
 
   let receipt = document.getElementById('pos-receipt-overlay');
@@ -1386,7 +1389,7 @@ function _showPosReceipt() {
         <div style="font-size:11px;color:#9ca3af;margin-top:2px">Jl. Soekarno Hatta No.1, Bandung · 0812-3456-7890</div>
         <div style="border-top:2px dashed #f3f4f6;margin:12px 0"></div>
         <div style="font-size:11px;color:#6b7280">${timeStr} · ${txId}</div>
-        <div style="font-size:11px;color:#6b7280;margin-top:2px">Kasir: Admin · Pelanggan: <strong>${customer}</strong> · ${orderType}</div>
+        <div style="font-size:11px;color:#6b7280;margin-top:2px">Kasir: Admin · Pelanggan: <strong>${adminEscape(customer)}</strong> · ${orderType}</div>
         <div style="border-top:2px dashed #f3f4f6;margin:12px 0"></div>
       </div>
       <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
@@ -1394,8 +1397,8 @@ function _showPosReceipt() {
           <div style="display:flex;gap:10px;align-items:center">
             <img src="${p.img}" style="width:36px;height:36px;border-radius:6px;object-fit:cover;flex-shrink:0">
             <div style="flex:1;min-width:0">
-              <div style="font-size:12px;font-weight:700;color:#111827">${p.name}</div>
-              ${note ? `<div style="font-size:10px;color:#9ca3af">${note}</div>` : ''}
+              <div style="font-size:12px;font-weight:700;color:#111827">${adminEscape(p.name)}</div>
+              ${note ? `<div style="font-size:10px;color:#9ca3af">${adminEscape(note)}</div>` : ''}
               <div style="font-size:11px;color:#9ca3af">${qty} × ${fmt(p.price)}</div>
             </div>
             <div style="font-size:13px;font-weight:800">${fmt(p.price * qty)}</div>
@@ -1469,7 +1472,7 @@ function renderCustomers() {
         <div style="display:flex;align-items:center;gap:10px">
           <div style="width:36px;height:36px;border-radius:50%;background:var(--primary);color:white;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0">${initials}</div>
           <div>
-            <div style="font-weight:700;color:#111827">${c.name}</div>
+            <div style="font-weight:700;color:#111827">${adminEscape(c.name)}</div>
             <div style="font-size:11px;color:#9ca3af">#CUST-${String(c.id).slice(-4)}</div>
           </div>
         </div>
@@ -1552,7 +1555,7 @@ function posSearchCustomer(q) {
       return `<div onclick="posSelectCustomer(${c.id})" style="display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer" onmouseover="this.style.background='#f0fdf4'" onmouseout="this.style.background=''">
         <div style="width:30px;height:30px;border-radius:50%;background:var(--primary);color:white;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0">${init}</div>
         <div style="flex:1;min-width:0">
-          <div style="font-size:13px;font-weight:700;color:#111827">${c.name}</div>
+          <div style="font-size:13px;font-weight:700;color:#111827">${adminEscape(c.name)}</div>
           <div style="font-size:11px;color:#9ca3af">${c.wa?'0'+c.wa.replace(/^0/,''):'No WA'} · ${c.transactions||0}x transaksi</div>
         </div>
       </div>`;

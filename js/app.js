@@ -3,6 +3,9 @@
    =========================== */
 
 // ─── Toast ───
+function escapeHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
 let toastTimer;
 function showToast(msg, type = 'default', duration = 2800) {
   const toast = document.getElementById('toast');
@@ -64,6 +67,7 @@ let bannerInterval;
 function initBannerCarousel() {
   const slides = document.querySelectorAll('.banner-slide');
   const dots = document.querySelectorAll('.banner-dot');
+  if (!slides.length) return;
   function showSlide(i) {
     slides.forEach((s, idx) => {
       s.classList.toggle('active', idx === i);
@@ -98,18 +102,18 @@ function productCardHTML(product, size = 'normal') {
   const isFav    = AppState.favorites.has(product.id);
   const outOfStock = product.stock <= 0;
   return `
-    <div class="product-card ${outOfStock ? 'out-of-stock' : ''}" onclick="${outOfStock ? `showToast('Stok ${product.name} sedang habis', 'warning')` : `openProductDetail(${product.id})`}" style="${outOfStock ? 'opacity:.7' : ''}">
+    <div class="product-card ${outOfStock ? 'out-of-stock' : ''}" onclick="${outOfStock ? `showToast('Stok produk sedang habis', 'warning')` : `openProductDetail(${product.id})`}" style="${outOfStock ? 'opacity:.7' : ''}">
       ${outOfStock
         ? `<div class="product-badge" style="background:#ef4444">Stok Habis</div>`
         : (product.badge ? `<div class="product-badge">${product.badge}</div>` : '')
       }
       <div class="product-img-wrap">
-        <img src="${product.img}" alt="${product.name}" loading="lazy" style="${outOfStock?'filter:grayscale(60%)':''}">
+        <img src="${product.img}" alt="${escapeHTML(product.name)}" loading="lazy" style="${outOfStock?'filter:grayscale(60%)':''}">
         ${outOfStock ? `<div style="position:absolute;inset:0;background:rgba(255,255,255,0.5);display:flex;align-items:center;justify-content:center;border-radius:var(--radius-md)"><span style="background:#ef4444;color:white;font-size:11px;font-weight:800;padding:4px 10px;border-radius:20px">HABIS</span></div>` : ''}
       </div>
       <div class="product-info">
-        <div class="product-name">${product.name}</div>
-        <div class="product-weight">${product.weight}</div>
+        <div class="product-name">${escapeHTML(product.name)}</div>
+        <div class="product-weight">${escapeHTML(product.weight)}</div>
         <div class="stars">
           ${'⭐'.repeat(Math.floor(product.rating))}
           <span class="text-xs text-muted" style="margin-left:4px">(${product.reviews})</span>
@@ -153,10 +157,12 @@ function handleAddToCart(e, productId) {
 function renderProductGrid() {
   const grid = document.getElementById('products-grid');
   if (!grid) return;
-  const filtered = activeCategory === 'all'
+  const categoryProducts = activeCategory === 'all'
     ? PRODUCTS
     : PRODUCTS.filter(p => p.category === activeCategory);
-  grid.innerHTML = filtered.map(p => productCardHTML(p)).join('');
+  const query=document.getElementById('search-input')?.value.trim().toLowerCase()||'';
+  const filtered=categoryProducts.filter(p=>p.name.toLowerCase().includes(query)||p.category.includes(query));
+  grid.innerHTML = filtered.length ? filtered.map(p => productCardHTML(p)).join('') : '<div class="empty-state" style="grid-column:1/-1"><div class="empty-title">Produk belum tersedia</div><div class="empty-desc">Pilih kategori lain atau ubah kata pencarian.</div></div>';
 }
 
 // ─── Product Detail ───
@@ -168,7 +174,7 @@ function openProductDetail(productId) {
   modal.innerHTML = `
     <div class="modal-handle"></div>
     <div style="position:relative">
-      <img src="${product.img}" alt="${product.name}" style="width:100%;height:260px;object-fit:cover;">
+      <img src="${product.img}" alt="${escapeHTML(product.name)}" style="width:100%;height:260px;object-fit:cover;">
       <button onclick="closeModal('product-detail-modal')" style="position:absolute;top:16px;left:16px;width:38px;height:38px;background:rgba(255,255,255,0.9);border:none;border-radius:50%;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,0.15);">←</button>
       <button id="fav-btn-${productId}" onclick="handleFavorite(${productId})" style="position:absolute;top:16px;right:16px;width:38px;height:38px;background:rgba(255,255,255,0.9);border:none;border-radius:50%;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,0.15);">${isFav ? '❤️' : '🤍'}</button>
       ${product.badge ? `<div class="product-badge" style="top:auto;bottom:16px;left:16px;">${product.badge}</div>` : ''}
@@ -176,8 +182,8 @@ function openProductDetail(productId) {
     <div style="padding:20px">
       <div style="display:flex;justify-content:space-between;align-items:flex-start">
         <div style="flex:1">
-          <h2 style="font-size:20px;font-weight:800;color:var(--neutral-800)">${product.name}</h2>
-          <p style="font-size:13px;color:var(--neutral-500);margin-top:4px">± ${product.weight} · Stok: ${product.stock}</p>
+          <h2 style="font-size:20px;font-weight:800;color:var(--neutral-800)">${escapeHTML(product.name)}</h2>
+          <p style="font-size:13px;color:var(--neutral-500);margin-top:4px">± ${escapeHTML(product.weight)} · Stok: ${product.stock}</p>
         </div>
         <div style="text-align:right">
           <div style="font-size:22px;font-weight:800;color:var(--primary)">${formatRupiah(product.price)}</div>
@@ -302,10 +308,10 @@ function renderCart() {
   summary.style.display = 'block';
   container.innerHTML = AppState.cart.map(item => `
     <div class="cart-item" id="cart-item-${item.id}">
-      <img class="cart-item-img" src="${item.img}" alt="${item.name}">
+      <img class="cart-item-img" src="${item.img}" alt="${escapeHTML(item.name)}">
       <div class="cart-item-info">
-        <div class="cart-item-name">${item.name}</div>
-        <div class="cart-item-desc">${item.weight}</div>
+        <div class="cart-item-name">${escapeHTML(item.name)}</div>
+        <div class="cart-item-desc">${escapeHTML(item.weight)}</div>
         <div class="cart-item-price">${formatRupiah(item.price)}</div>
         <div class="qty-control">
           <button class="qty-btn minus" onclick="changeQty(${item.id}, -1)">
@@ -322,7 +328,7 @@ function renderCart() {
             type="text"
             id="note-${item.id}"
             placeholder="+ Keterangan (potong kecil, tanpa kulit, dll)"
-            value="${item.note || ''}"
+            value="${String(item.note || '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}"
             onchange="updateItemNote(${item.id}, this.value)"
             style="width:100%;padding:7px 10px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:11.5px;font-family:inherit;color:#374151;outline:none;background:#fafafa;"
             onfocus="this.style.borderColor='var(--primary)'"
@@ -362,12 +368,7 @@ function deleteCartItem(productId) {
 function updateCartSummary() {
   const subtotal = cartTotal();
   const fee = AppState.deliveryFee;
-  let discount = 0;
-  if (AppState.appliedPromo) {
-    const promo = AppState.appliedPromo;
-    if (promo.type === 'percent') discount = Math.round(subtotal * promo.value / 100);
-    else if (promo.type === 'shipping') discount = Math.min(promo.value * 1000, fee);
-  }
+  const discount = calculateDiscount(subtotal, fee);
   const total = subtotal + fee - discount;
   const el = id => document.getElementById(id);
   if (el('cart-subtotal')) el('cart-subtotal').textContent = formatRupiah(subtotal);
@@ -377,6 +378,16 @@ function updateCartSummary() {
     el('cart-discount').className = 'summary-value ' + (discount > 0 ? 'green' : '');
   }
   if (el('cart-total')) el('cart-total').textContent = formatRupiah(total);
+}
+
+function calculateDiscount(subtotal, fee) {
+  const promo = AppState.appliedPromo;
+  if (!promo) return 0;
+  if (subtotal < (promo.minOrder || 0)) return 0;
+  if (promo.type === 'percent') return Math.round(subtotal * promo.value / 100);
+  if (promo.type === 'flat') return Math.min(subtotal,promo.value*1000);
+  if (promo.type === 'shipping') return Math.min(promo.value * 1000, fee);
+  return 0;
 }
 
 function applyPromoCode() {
@@ -502,8 +513,8 @@ function openOrderDetail(orderId) {
           <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
             <img src="${item.img}" style="width:50px;height:50px;border-radius:var(--radius-md);object-fit:cover">
             <div style="flex:1">
-              <div style="font-size:13px;font-weight:600">${item.name}</div>
-              <div style="font-size:12px;color:var(--neutral-500)">${item.weight}</div>
+              <div style="font-size:13px;font-weight:600">${escapeHTML(item.name)}</div>
+              <div style="font-size:12px;color:var(--neutral-500)">${escapeHTML(item.weight)}</div>
             </div>
             <div style="font-size:13px;font-weight:700;color:var(--primary)">${formatRupiah(item.price)}</div>
           </div>
@@ -527,7 +538,7 @@ function openOrderDetail(orderId) {
         <div style="background:#fffbeb;border:1.5px solid #fde68a;border-radius:var(--radius-lg);padding:12px;text-align:center">
           <div style="font-size:18px;margin-bottom:4px">${'⭐'.repeat(order.rating)}</div>
           <div style="font-size:12px;color:#92400e;font-weight:600">Ulasan sudah dikirim. Terima kasih!</div>
-          ${order.review ? `<div style="font-size:12px;color:#6b7280;margin-top:4px;font-style:italic">"${order.review}"</div>` : ''}
+          ${order.review ? `<div style="font-size:12px;color:#6b7280;margin-top:4px;font-style:italic">"${escapeHTML(order.review)}"</div>` : ''}
         </div>` : ''}
         <button class="btn btn-outline" onclick="closeModal('order-detail-modal-overlay')">Tutup</button>
       </div>
@@ -573,7 +584,7 @@ function renderCheckoutItems() {
     <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed var(--neutral-200)">
       <img src="${item.img}" style="width:44px;height:44px;border-radius:var(--radius-md);object-fit:cover">
       <div style="flex:1">
-        <div style="font-size:13px;font-weight:600">${item.name}</div>
+        <div style="font-size:13px;font-weight:600">${escapeHTML(item.name)}</div>
         <div style="font-size:12px;color:var(--neutral-500)">× ${item.qty}</div>
       </div>
       <div style="font-size:13px;font-weight:700;color:var(--primary)">${formatRupiah(item.price * item.qty)}</div>
@@ -584,12 +595,23 @@ function renderCheckoutItems() {
 // ─── Update item note ───
 function updateItemNote(productId, note) {
   const item = AppState.cart.find(c => c.id === productId);
-  if (item) item.note = note;
+  if (item) {
+    item.note = note;
+    saveShoppingState();
+  }
 }
 
 // ─── Google Maps Init ───
 let googleMapsReady = false;
 let autocompleteInstance = null;
+
+function activeAddressElement(id) {
+  const checkoutId = 'checkout-' + id;
+  if (AppState.currentPage === 'checkout') {
+    return document.getElementById(checkoutId) || document.getElementById(id);
+  }
+  return document.getElementById(id) || document.getElementById(checkoutId);
+}
 
 function initGoogleMaps() {
   googleMapsReady = true;
@@ -598,8 +620,7 @@ function initGoogleMaps() {
 
 // ─── Detect Location with Google Maps Geocoding ───
 function detectLocationGoogle() {
-  const addrBtn  = document.getElementById('address-detect-btn');
-  const addrDisp = document.getElementById('address-display-text');
+  const addrBtn = activeAddressElement('address-detect-btn');
 
   if (addrBtn) {
     addrBtn.innerHTML = '⏳ Mendeteksi...';
@@ -643,7 +664,7 @@ function detectLocationGoogle() {
 }
 
 function _fallbackNominatim(lat, lng) {
-  const addrBtn = document.getElementById('address-detect-btn');
+  const addrBtn = activeAddressElement('address-detect-btn');
   fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&accept-language=id&addressdetails=1`)
     .then(r => r.json())
     .then(data => {
@@ -684,21 +705,24 @@ function _applyDetectedAddress(label, lat, lng) {
   AppState.deliveryFee      = fee;
 
   // Update address display in cart
-  const addrDisp = document.getElementById('address-display-text');
-  if (addrDisp) addrDisp.textContent = label;
+  const cartAddress = document.getElementById('address-display-text');
+  const checkoutAddress = document.getElementById('checkout-address-display');
+  if (cartAddress) cartAddress.textContent = label;
+  if (checkoutAddress) checkoutAddress.textContent = label;
 
-  const mapEl = document.getElementById('map-display');
-  if (mapEl) {
-    mapEl.innerHTML = `
+  const mapMarkup = `
       <div class="distance-card">
         <div class="distance-icon">📍</div>
         <div class="distance-info">
-          <p style="font-weight:700">${label}</p>
+          <p style="font-weight:700">${escapeHTML(label)}</p>
           <small>Jarak: <strong>${dist} km</strong> · Ongkir: <strong>${formatRupiah(fee)}</strong></small>
         </div>
       </div>
     `;
-  }
+  const cartMap = document.getElementById('map-display');
+  const checkoutMap = document.getElementById('checkout-map-display');
+  if (cartMap) cartMap.innerHTML = mapMarkup;
+  if (checkoutMap) checkoutMap.innerHTML = mapMarkup;
 
   updateCartSummary();
   if (AppState.currentPage === 'checkout') renderCheckout();
@@ -710,7 +734,7 @@ function _applyDetectedAddress(label, lat, lng) {
 
 // ─── Google Places Autocomplete for manual address input ───
 function _initPlacesAutocomplete(currentLabel) {
-  const input = document.getElementById('address-manual-input');
+  const input = activeAddressElement('address-manual-input');
   if (!input || !window.google?.maps?.places) return;
 
   input.value = currentLabel;
@@ -872,15 +896,28 @@ function installApp() {
       deferredPrompt = null;
       document.getElementById('install-banner')?.classList.remove('show');
     });
+    return;
   }
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  showToast(
+    isIOS ? 'Buka menu Bagikan lalu pilih Tambahkan ke Layar Utama' : 'Gunakan menu browser lalu pilih Instal aplikasi',
+    'default',
+    4500
+  );
 }
+
+window.addEventListener('appinstalled', () => {
+  deferredPrompt = null;
+  document.getElementById('install-banner')?.classList.remove('show');
+  showToast('Mlijoan siap dipakai dari layar utama', 'success', 3500);
+});
 
 // ─── Init ───
 document.addEventListener('DOMContentLoaded', () => {
   setTimeout(() => {
     const loader = document.getElementById('app-loader');
     if (loader) loader.classList.add('hidden');
-  }, 1500);
+  }, 500);
 
   initBannerCarousel();
   renderProductGrid();
@@ -891,34 +928,22 @@ document.addEventListener('DOMContentLoaded', () => {
   const hour = new Date().getHours();
   const greeting = hour < 12 ? 'Selamat Pagi' : hour < 17 ? 'Selamat Siang' : 'Selamat Malam';
   const savedUser = JSON.parse(localStorage.getItem('mlj_user') || 'null');
-  const displayName = savedUser?.name || AppState.user.name;
-  if (greet) greet.textContent = greeting + ', ' + displayName.split(' ')[0] + '! 👋';
+  const displayName = savedUser?.name?.split(' ')[0];
+  if (greet) greet.textContent = displayName
+    ? greeting + ', ' + displayName + '! Belanja apa hari ini?'
+    : greeting + '! Belanja segar dari warung tetangga';
   // Update AppState with real user data
   if (savedUser) AppState.user = { ...AppState.user, ...savedUser };
 
   // ── Hash-based redirect after auth login ──
   // When auth.html redirects to index.html#cart, open that page automatically
-  const _hash = location.hash.replace('#', '').trim();
-  const _authPages = ['cart', 'orders', 'favorite', 'account'];
-  if (_hash && _authPages.includes(_hash)) {
-    if (savedUser) {
-      // Small delay to let app render first
-      setTimeout(() => navigateTo(_hash), 100);
-    }
-    // Clean hash from URL without reloading
-    history.replaceState(null, '', location.pathname);
-  }
+  // customer.js owns hash navigation and authentication after all initializers.
 
   // Search
   const searchInput = document.getElementById('search-input');
   if (searchInput) {
     searchInput.addEventListener('input', debounce(function() {
-      const q = this.value.toLowerCase().trim();
-      if (!q) { renderProductGrid(); return; }
-      const grid = document.getElementById('products-grid');
-      const filtered = PRODUCTS.filter(p => p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q));
-      grid.innerHTML = filtered.length ? filtered.map(p => productCardHTML(p)).join('') :
-        `<div class="empty-state" style="grid-column:span 2"><div class="empty-icon">🔍</div><div class="empty-title">Tidak ditemukan</div><div class="empty-desc">Coba kata kunci lain</div></div>`;
+      renderProductGrid();
     }, 300));
   }
 });
@@ -941,17 +966,30 @@ function placeOrder() {
     return;
   }
   const orderId = generateOrderId();
-  const total = cartTotal() + AppState.deliveryFee;
+  const subtotal = cartTotal();
+  const discount = calculateDiscount(subtotal, AppState.deliveryFee);
+  const total = subtotal + AppState.deliveryFee - discount;
   const newOrder = {
     id: orderId,
-    date: new Date().toLocaleDateString('id-ID'),
+    date: new Date().toISOString(),
     scheduled: new Date(Date.now() + 86400000).toLocaleDateString('id-ID') + ', 09:00',
     status: 'pending',
     total,
+    subtotal,
+    ongkir: AppState.deliveryFee,
+    discount,
+    payment: AppState.selectedPayment,
+    customer: AppState.user.name,
+    phone: AppState.user.phone,
+    address: AppState.deliveryAddress.label,
+    proof: Boolean(AppState.proofUpload),
     items: [...AppState.cart],
     img: AppState.cart[0]?.img || 'images/sembako.png',
   };
+  newOrder.items.forEach(item => deductStock(item.id, item.qty));
   MOCK_ORDERS.unshift(newOrder);
+  const storedOrders = readStoredJSON('mlj_orders', []);
+  localStorage.setItem('mlj_orders', JSON.stringify([newOrder, ...(Array.isArray(storedOrders) ? storedOrders : [])]));
   AppState.cart = [];
   AppState.appliedPromo = null;
   AppState.deliveryAddress = null;
@@ -1546,12 +1584,12 @@ function openAddToCartSheet(productId) {
 
       <!-- Product header -->
       <div style="display:flex;align-items:center;gap:14px;padding:18px 20px 0">
-        <img src="${product.img}" alt="${product.name}"
+        <img src="${product.img}" alt="${escapeHTML(product.name)}"
           style="width:70px;height:70px;border-radius:14px;object-fit:cover;flex-shrink:0;border:1.5px solid #f3f4f6">
         <div style="flex:1;min-width:0">
-          <div style="font-size:15px;font-weight:800;color:#111827;margin-bottom:3px">${product.name}</div>
-          <div style="font-size:12px;color:#6b7280">${product.weight} · Stok: ${product.stock}</div>
-          <div style="font-size:17px;font-weight:800;color:var(--primary);margin-top:4px">${formatRupiah(product.price)}<span style="font-size:11px;font-weight:500;color:#9ca3af"> /${product.unit||'item'}</span></div>
+          <div style="font-size:15px;font-weight:800;color:#111827;margin-bottom:3px">${escapeHTML(product.name)}</div>
+          <div style="font-size:12px;color:#6b7280">${escapeHTML(product.weight)} · Stok: ${product.stock}</div>
+          <div style="font-size:17px;font-weight:800;color:var(--primary);margin-top:4px">${formatRupiah(product.price)}<span style="font-size:11px;font-weight:500;color:#9ca3af"> ${product.unit || '/item'}</span></div>
         </div>
       </div>
 
@@ -1659,7 +1697,7 @@ function confirmAddToCart() {
 
   updateCartBadge();
   closeAtcSheet();
-  showToast(`✅ ${product.name} ×${_atcQty} ditambahkan ke keranjang!`, 'success', 2500);
+  showToast(`✅ ${escapeHTML(product.name)} ×${_atcQty} ditambahkan ke keranjang!`, 'success', 2500);
 }
 
 function closeAtcSheet() {

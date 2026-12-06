@@ -668,7 +668,10 @@ canvas { max-width: 100%; }
   position: fixed;
   top: 20px;
   right: 20px;
-  transform: translateX(400px);
+  transform: translateY(-8px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
   background: var(--neutral-800);
   color: white;
   padding: 14px 18px;
@@ -683,7 +686,7 @@ canvas { max-width: 100%; }
   max-width: 320px;
   box-shadow: var(--shadow-lg);
 }
-.admin-toast.show { transform: translateX(0); }
+.admin-toast.show { transform: translateY(0); opacity:1; visibility:visible; }
 .admin-toast.success { background: var(--primary); }
 .admin-toast.error   { background: var(--error); }
 .admin-toast.warning { background: var(--warning); }
@@ -879,6 +882,24 @@ canvas { max-width: 100%; }
 }
 
 /* Extra small: 1 column product grid */
+@media (max-width: 767px) {
+  .main-content, .page-content, .admin-section, .table-card, .chart-card { min-width: 0; }
+  .main-content { width: 100%; }
+  .top-header { padding: 0 12px; gap: 8px; }
+  .header-title { min-width: 0; font-size: 16px; }
+  .header-subtitle { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .header-actions { gap: 6px; flex-shrink: 0; }
+  .breadcrumb { display: none; }
+  .form-control { max-width: 100%; }
+  #section-settings > div { grid-template-columns: minmax(0,1fr) !important; }
+  .drawer { width: min(100vw,520px); }
+  #transfer-list h3 { overflow-wrap: anywhere; }
+}
+@media print {
+  body:has(#pos-receipt-overlay[style*="display: flex"]) > :not(#pos-receipt-overlay) { display:none !important; }
+  #pos-receipt-overlay { position:static !important; background:white !important; backdrop-filter:none !important; }
+  #pos-receipt-overlay button { display:none !important; }
+}
 @media (max-width: 380px) {
   #pos-products {
     grid-template-columns: repeat(2, 1fr) !important;

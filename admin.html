@@ -7,7 +7,15 @@
   <meta name="description" content="Dashboard admin Mlijoan untuk manajemen pesanan, inventori, dan mitra supplier.">
   <meta name="robots" content="noindex,nofollow">
   <link rel="icon" href="images/logo.png" type="image/png">
-  <link rel="stylesheet" href="css/admin.css">
+  <link rel="manifest" href="manifest.json?v=2.4.1">
+  <meta name="theme-color" content="#175C36">
+  <link rel="stylesheet" href="css/admin.css?v=2.4.1">
+  <link rel="stylesheet" href="css/unified.css?v=2.4.1">
+  <script src="js/icons.js?v=2.4.1"></script>
+  <script src="js/catalog.js?v=2.4.1"></script>
+  <script src="js/commerce.js?v=2.4.1"></script>
+  <link rel="stylesheet" href="css/commerce.css?v=2.4.1">
+  <link rel="stylesheet" href="css/inventory.css?v=2.4.1">
 </head>
 <body>
 
@@ -304,7 +312,7 @@
         </div>
         <div class="kpi-card">
           <div class="kpi-icon green">✅</div>
-          <div class="kpi-info"><div class="kpi-label">Sudah Dikonfirmasi (Hari Ini)</div><div class="kpi-value">3</div></div>
+          <div class="kpi-info"><div class="kpi-label">Sudah Dikonfirmasi (Hari Ini)</div><div class="kpi-value" id="transfer-stat-confirmed">0</div></div>
         </div>
         <div class="kpi-card">
           <div class="kpi-icon blue">💰</div>
@@ -1109,7 +1117,7 @@
 <!-- Toast -->
 <div id="admin-toast" class="admin-toast" role="alert" aria-live="polite"></div>
 
-<script src="js/admin.js"></script>
+<script src="js/admin.js?v=2.4.1"></script>
 <script>
   // ─── Drawer helpers ───
   function openDrawer(id) {
@@ -1186,8 +1194,8 @@
       <div style="background:linear-gradient(135deg,var(--primary),var(--primary-light));border-radius:var(--radius-lg);padding:20px;display:flex;align-items:center;gap:14px;margin-bottom:20px">
         <div style="width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:24px;color:white;flex-shrink:0">🤝</div>
         <div>
-          <div style="font-size:17px;font-weight:700;color:white">${s.name}</div>
-          <div style="font-size:13px;color:rgba(255,255,255,0.8)">${s.biz}</div>
+          <div style="font-size:17px;font-weight:700;color:white">${adminEscape(s.name)}</div>
+          <div style="font-size:13px;color:rgba(255,255,255,0.8)">${adminEscape(s.biz)}</div>
           <div style="margin-top:6px">${statusBadge(s.status)}</div>
         </div>
       </div>
@@ -1199,8 +1207,8 @@
         ['Kapasitas Produksi', s.capacity],
         ['Tanggal Daftar', s.date],
       ].map(([l,v]) => `<div class="info-row"><span class="info-row-label">${l}</span><span class="info-row-value">${v}</span></div>`).join('')}
-      ${s.notes  ? `<div style="margin-top:14px;background:var(--neutral-50);border-radius:var(--radius-md);padding:12px;font-size:13px;color:var(--neutral-600)">📝 <strong>Catatan:</strong> ${s.notes}</div>` : ''}
-      ${s.reason ? `<div style="margin-top:14px;background:#FFF5F5;border-radius:var(--radius-md);padding:12px;font-size:13px;color:var(--error)">❌ <strong>Alasan Penolakan:</strong> ${s.reason}</div>` : ''}
+      ${s.notes  ? `<div style="margin-top:14px;background:var(--neutral-50);border-radius:var(--radius-md);padding:12px;font-size:13px;color:var(--neutral-600)">📝 <strong>Catatan:</strong> ${adminEscape(s.notes)}</div>` : ''}
+      ${s.reason ? `<div style="margin-top:14px;background:#FFF5F5;border-radius:var(--radius-md);padding:12px;font-size:13px;color:var(--error)">❌ <strong>Alasan Penolakan:</strong> ${adminEscape(s.reason)}</div>` : ''}
       ${s.hasFiles ? `<div style="margin-top:14px;background:#EBF8FF;border-radius:var(--radius-md);padding:12px;font-size:13px;color:var(--info)">📎 Dokumen pendukung sudah diupload</div>` : ''}
     `;
     const footer = document.getElementById('supplier-detail-footer');
@@ -1210,7 +1218,7 @@
       <button class="btn btn-primary" onclick="approveSupplier('${s.id}');closeDrawer('supplier-detail-drawer')">✓ Setujui Mitra</button>
     ` : `
       <button class="btn btn-ghost" onclick="closeDrawer('supplier-detail-drawer')">Tutup</button>
-      ${s.status === 'approved' ? `<a href="https://wa.me/${s.phone}" target="_blank" class="btn btn-primary" style="background:#25D366">💬 Hubungi via WA</a>` : ''}
+      ${s.status === 'approved' ? `<a href="https://wa.me/${adminEscape(s.phone)}" target="_blank" class="btn btn-primary" style="background:#25D366">💬 Hubungi via WA</a>` : ''}
     `;
     openDrawer('supplier-detail-drawer');
   };
@@ -1250,7 +1258,7 @@
       <div style="font-size:13px;font-weight:700;color:var(--neutral-700);margin-bottom:10px">Item Pesanan</div>
       ${o.items.map(item=>`
         <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--neutral-100)">
-          <span style="font-size:13px;color:var(--neutral-700)">${item.name} × ${item.qty}</span>
+          <span style="font-size:13px;color:var(--neutral-700)">${adminEscape(item.name)} × ${item.qty}</span>
           <span class="num-green">${fmt(item.price*item.qty)}</span>
         </div>
       `).join('')}
@@ -1335,5 +1343,13 @@
     if (section === 'transfer') { renderTransfer(); updateTransferStats(); }
   };
 </script>
+<script src="js/pwa.js?v=2.4.1"></script>
+<script src="js/admin-store.js?v=2.4.1"></script>
+<script src="js/admin-domain.js?v=2.4.1"></script>
+<script src="js/admin-fixes.js?v=2.4.1"></script>
+<script src="js/product-editor.js?v=2.4.1"></script>
+<script src="js/pos-catalog.js?v=2.4.1"></script>
+<script src="js/transfer-review.js?v=2.4.1"></script>
+<script src="js/admin-content.js?v=2.4.1"></script>
 </body>
 </html>

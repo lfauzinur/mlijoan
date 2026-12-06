@@ -1,14 +1,18 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+  <script>const legacyRoute=location.hash.slice(1)||"home";location.replace("index.html#"+({profile:"account"}[legacyRoute]||legacyRoute));</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Mlijoan — Sembako & Pangan Segar, Langsung dari Petani Lokal</title>
   <meta name="description" content="Belanja sembako, sayuran, buah, dan pangan segar berkualitas di Mlijoan. Pengiriman cepat area Bandung, harga terjangkau.">
   <link rel="icon" href="images/logo.png" type="image/png">
-  <link rel="manifest" href="manifest.json">
+  <link rel="manifest" href="manifest.json?v=2.4.1">
+  <link rel="apple-touch-icon" href="images/icon-192.png">
   <meta name="theme-color" content="#1E9E4E">
-  <link rel="stylesheet" href="css/landing.css">
+  <link rel="stylesheet" href="css/landing.css?v=2.4.1">
+  <link rel="stylesheet" href="css/unified.css?v=2.4.1">
+  <script src="js/icons.js?v=2.4.1"></script>
 </head>
 <body>
 
@@ -577,7 +581,10 @@ function handleAddToCart(id, name, price) {
   }
   const existing = cart.find(i=>i.id===id);
   if (existing) existing.qty++;
-  else cart.push({id, name, price, qty:1, img:'images/sembako.png'});
+  else {
+    const product = PRODUCTS.find(p => p.id === id);
+    cart.push({id, name, price, qty:1, img:product?.img || 'images/sembako.png'});
+  }
   localStorage.setItem('mlj_cart', JSON.stringify(cart));
   updateCartUI();
   showToast(`✅ ${name} ditambahkan ke keranjang!`, 'green');
@@ -705,5 +712,6 @@ initHeroLayout();
 slideInt = setInterval(nextSlide, 4500);
 startTimer();
 </script>
+<script src="js/pwa.js?v=2.4.1"></script>
 </body>
 </html>
